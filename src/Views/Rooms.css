@@ -116,3 +116,97 @@
         font-size: 18px;
     }
 }
+
+
+.guestModalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 15px;
+}
+
+.guestModal {
+    background: white;
+    color: #222;
+    width: 100%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.guestModalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.guestModalHeader button {
+    border: none;
+    background: none;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.guestForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.guestForm input {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.guestModal .bookButton {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.bookingError {
+    color: #dc2626;
+    margin: 10px 0;
+}
+.booking-filters .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 180px;
+}
+
+.booking-filters .filter-group label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.booking-filters .filter-group input,
+.booking-filters .filter-group select {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #dce1e9;
+    border-radius: 8px;
+    background: #fff;
+    color: #172033;
+    font-size: 14px;
+    outline: none;
+}
+
+.booking-filters .filter-group input:focus,
+.booking-filters .filter-group select:focus {
+    border-color: #536b91;
+    box-shadow: 0 0 0 3px rgba(83, 107, 145, 0.12);
+}

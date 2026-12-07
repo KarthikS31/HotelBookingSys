@@ -7,27 +7,53 @@ import { getBookingByUserId } from "../Actions/BookingsAction";
 
 function Bookings() {
     const dispatch = useDispatch();
+
     const bookingData = useSelector(
         (state) => state.bookings?.data ?? []
     );
 
     const user = useSelector((state) => state.auth.user);
     const userId = user?.id;
+
     const [sortOrder, setSortOrder] = useState("newest");
     const [statusFilter, setStatusFilter] = useState("ALL");
+    const [guestSearch, setGuestSearch] = useState("");
+    const [expandedBookings, setExpandedBookings] = useState([]);
 
-    useEffect(() => {
-        if (userId != null) {
-            dispatch(getBookingByUserId({userId}));
-        }
-    }, [userId, dispatch]);
+
+
+    function toggleGuestDetails(bookingId) {
+        setExpandedBookings((prev) =>
+            prev.includes(bookingId)
+                ? prev.filter((id) => id !== bookingId)
+                : [...prev, bookingId]
+        );
+    }
 
     const filteredBookings = bookingData
-        .filter(booking =>
-            (booking.users?.id === userId) &&
-            (statusFilter === "ALL" ||
-                booking.bookingStatus === statusFilter)
-        )
+        .filter((booking) => {
+            const matchesUser =
+                String(booking.users?.id) === String(userId);
+
+            const matchesStatus =
+                statusFilter === "ALL" ||
+                booking.bookingStatus === statusFilter;
+
+            const guests = Array.isArray(booking.guests)
+                ? booking.guests
+                : [];
+
+            const search = guestSearch.trim().toLowerCase();
+
+            const matchesGuest =
+                !search ||
+                guests.some((guest) =>
+                    guest.name?.toLowerCase().includes(search) ||
+                    guest.id?.toLowerCase().includes(search)
+                );
+
+            return matchesUser && matchesStatus && matchesGuest;
+        })
         .sort((a, b) => {
             const dateA = new Date(a.check_in);
             const dateB = new Date(b.check_in);
@@ -47,8 +73,13 @@ function Bookings() {
         });
     };
 
+    const formatAmount = (amount) =>
+        Number(amount ?? 0).toLocaleString("en-IN");
+
     return (
         <div className="bookings-page" id="bookings">
+
+            {/* Page Header */}
             <div className="bookings-heading">
                 <div>
                     <h1>My Bookings</h1>
@@ -59,12 +90,15 @@ function Bookings() {
                     {filteredBookings.length} Bookings
                 </span>
             </div>
+
+            {/* Filters */}
             <div className="booking-filters">
+
                 <div className="filter-group">
                     <label>Sort by date</label>
                     <select
                         value={sortOrder}
-                        onChange={e => setSortOrder(e.target.value)}
+                        onChange={(e) => setSortOrder(e.target.value)}
                     >
                         <option value="newest">Newest first</option>
                         <option value="oldest">Oldest first</option>
@@ -75,7 +109,7 @@ function Bookings() {
                     <label>Booking status</label>
                     <select
                         value={statusFilter}
-                        onChange={e => setStatusFilter(e.target.value)}
+                        onChange={(e) => setStatusFilter(e.target.value)}
                     >
                         <option value="ALL">All statuses</option>
                         <option value="CONFIRMED">Confirmed</option>
@@ -84,7 +118,20 @@ function Bookings() {
                         <option value="COMPLETED">Completed</option>
                     </select>
                 </div>
+
+                <div className="filter-group">
+                    <label>Search guest</label>
+                    <input
+                        type="text"
+                        placeholder="Guest name or Government ID"
+                        value={guestSearch}
+                        onChange={(e) => setGuestSearch(e.target.value)}
+                    />
+                </div>
+
             </div>
+
+            {/* Booking List */}
             {filteredBookings.length === 0 ? (
                 <div className="no-bookings">
                     <i className="pi pi-calendar-times"></i>
@@ -93,8 +140,17 @@ function Bookings() {
                 </div>
             ) : (
                 <div className="bookings-list">
+
                     {filteredBookings.map((booking) => {
                         const property = booking.property ?? {};
+
+                        const guests = Array.isArray(booking.guests)
+                            ? booking.guests
+                            : [];
+
+                        const isExpanded =
+                            expandedBookings.includes(booking.id);
+
                         const imageSrc = property.image
                             ? property.image.startsWith("data:")
                                 ? property.image
@@ -103,27 +159,25 @@ function Bookings() {
 
                         return (
                             <div className="booking-card" key={booking.id}>
+
+                                {/* Booking Header */}
                                 <div className="booking-card-top">
                                     <div>
                                         <span className="booking-label">
                                             BOOKING #{booking.id}
                                         </span>
+
                                         <h2>Room {property.name ?? "N/A"}</h2>
+
                                         <p className="room-type">
                                             {property.propType?.description ?? "Room"}
                                         </p>
                                     </div>
-
-                                    <button
-                                        className="edit-booking"
-                                        title="Edit booking"
-                                        onClick={() => { }}
-                                    >
-                                        <i className="pi pi-pencil"></i>
-                                    </button>
                                 </div>
 
+                                {/* Booking Information */}
                                 <div className="booking-card-content">
+
                                     {imageSrc && (
                                         <img
                                             className="booking-image"
@@ -133,6 +187,7 @@ function Bookings() {
                                     )}
 
                                     <div className="booking-details">
+
                                         <div className="booking-detail">
                                             <i className="pi pi-calendar-plus"></i>
                                             <div>
@@ -154,26 +209,78 @@ function Bookings() {
                                         </div>
 
                                         <div className="booking-detail">
-                                            <i className="pi pi-users"></i>
-                                            <div>
-                                                <span>Guests</span>
-                                                <strong>{booking.guests ?? "-"}</strong>
-                                            </div>
-                                        </div>
-
-                                        <div className="booking-detail">
                                             <i className="pi pi-wallet"></i>
                                             <div>
                                                 <span>Total amount</span>
                                                 <strong>
-                                                    ₹{Number(booking.totalAmount ?? 0).toLocaleString("en-IN")}
+                                                    ₹{formatAmount(booking.totalAmount)}
                                                 </strong>
                                             </div>
                                         </div>
+
                                     </div>
                                 </div>
 
+                                {/* Expand Guest Details */}
+                                <div className="guest-expand-section">
+
+                                    <button
+                                        type="button"
+                                        className="guest-expand-button"
+                                        onClick={() => toggleGuestDetails(booking.id)}
+                                        aria-expanded={isExpanded}
+                                    >
+                                        <span className="guest-expand-left">
+                                            <i className="pi pi-users"></i>
+                                            <strong>Guest Details</strong>
+                                            <span className="guest-count">
+                                                {guests.length}
+                                            </span>
+                                        </span>
+
+                                        <span className="guest-expand-right">
+                                            {isExpanded ? "Hide Guests" : "View Guests"}
+                                            <i className={`pi ${isExpanded ? "pi-chevron-up" : "pi-chevron-down"}`}></i>
+                                        </span>
+                                    </button>
+
+                                    {isExpanded && (
+                                        <div className="guest-list">
+                                            {guests.length > 0 ? (
+                                                guests.map((guest, index) => (
+                                                    <div
+                                                        className="guest-item"
+                                                        key={guest.id}
+                                                    >
+                                                        <div className="guest-item-heading">
+                                                            <span>GUEST {index + 1}</span>
+                                                            <strong>{guest.name}</strong>
+                                                        </div>
+
+                                                        <div className="guest-info">
+                                                            <i className="pi pi-phone"></i>
+                                                            <span>{guest.number}</span>
+                                                        </div>
+
+                                                        <div className="guest-info">
+                                                            <i className="pi pi-id-card"></i>
+                                                            <span>{guest.id}</span>
+                                                        </div>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <p className="no-guest-details">
+                                                    No guest details available.
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
+
+                                </div>
+
+                                {/* Booking Footer */}
                                 <div className="booking-card-footer">
+
                                     <span
                                         className={`booking-status ${(booking.bookingStatus ?? "UNKNOWN").toLowerCase()}`}
                                     >
@@ -181,12 +288,15 @@ function Bookings() {
                                     </span>
 
                                     <span className="booking-room-price">
-                                        ₹{Number(property.price ?? 0).toLocaleString("en-IN")} / night
+                                        ₹{formatAmount(property.price)} / night
                                     </span>
+
                                 </div>
+
                             </div>
                         );
                     })}
+
                 </div>
             )}
         </div>

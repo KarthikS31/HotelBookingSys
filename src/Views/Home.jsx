@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setRoomFilters } from "../Reducers/HomeReducer";
 import "primeicons/primeicons.css";
 import "./Home.css";
 import { fetchAllRooms } from "../Actions/RoomsAction";
+import { getBookingByUserId } from "../Actions/BookingsAction";
 
 function Home() {
     return (
@@ -16,9 +17,14 @@ function Home() {
 
 function FilterComponent() {
     const dispatch = useDispatch();
+    const user = useSelector((state) => state.auth.user);
+    const userId = user?.id;
 
     useEffect(() => {
         dispatch(fetchAllRooms());
+        if (userId != null) {
+            dispatch(getBookingByUserId({ userId }));
+        }
     }, [])
 
     const roomtype = {
