@@ -3,7 +3,13 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import "primeicons/primeicons.css";
 import "./Bookings.css";
-import { getBookingByUserId } from "../Actions/BookingsAction";
+
+import {
+    getBookingByUserId,
+    cancelBooking,
+    checkInBooking,
+    checkOutBooking
+} from "../Actions/BookingsAction";
 
 function Bookings() {
     const dispatch = useDispatch();
@@ -19,8 +25,14 @@ function Bookings() {
     const [statusFilter, setStatusFilter] = useState("ALL");
     const [guestSearch, setGuestSearch] = useState("");
     const [expandedBookings, setExpandedBookings] = useState([]);
+    const [editingBooking, setEditingBooking] = useState(null);
 
-
+    // Fetch bookings when the user is available
+    useEffect(() => {
+        if (userId != null) {
+            dispatch(getBookingByUserId({ userId }));
+        }
+    }, [dispatch, userId]);
 
     function toggleGuestDetails(bookingId) {
         setExpandedBookings((prev) =>
@@ -28,6 +40,28 @@ function Bookings() {
                 ? prev.filter((id) => id !== bookingId)
                 : [...prev, bookingId]
         );
+    }
+
+    // Handle booking status changes
+    function handleStatusChange(bookingId, status) {
+        setEditingBooking(null);
+
+        switch (status) {
+            case "CANCELLED":
+                dispatch(cancelBooking(bookingId, userId));
+                break;
+
+            case "CHECKEDIN":
+                dispatch(checkInBooking(bookingId, userId));
+                break;
+
+            case "COMPLETED":
+                dispatch(checkOutBooking(bookingId, userId));
+                break;
+
+            default:
+                break;
+        }
     }
 
     const filteredBookings = bookingData
@@ -150,6 +184,9 @@ function Bookings() {
 
                         const isExpanded =
                             expandedBookings.includes(booking.id);
+
+                        const isEditing =
+                            editingBooking === booking.id;
 
                         const imageSrc = property.image
                             ? property.image.startsWith("data:")
@@ -290,6 +327,58 @@ function Bookings() {
                                     <span className="booking-room-price">
                                         ₹{formatAmount(property.price)} / night
                                     </span>
+
+                                    {/* Edit Booking */}
+                                    {["CONFIRMED", "CHECKEDIN"].includes(booking.bookingStatus) && (
+                                        <div className="booking-edit">
+                                            <button
+                                                type="button"
+                                                className="editBookingButton"
+                                                onClick={() =>
+                                                    setEditingBooking(isEditing ? null : booking.id)
+                                                }
+                                            >
+                                                <i className="pi pi-pencil"></i>
+                                                Edit
+                                                <i className={`pi ${isEditing ? "pi-chevron-up" : "pi-chevron-down"}`}></i>
+                                            </button>
+
+                                            {isEditing && (
+                                                <div className="booking-status-dropdown">
+                                                    {booking.bookingStatus === "CONFIRMED" && (
+                                                        <>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleStatusChange(booking.id, "CHECKEDIN")}
+                                                            >
+                                                                <i className="pi pi-sign-in"></i>
+                                                                Check In
+                                                            </button>
+
+                                                            <button
+                                                                type="button"
+                                                                className="cancel-option"
+                                                                onClick={() => handleStatusChange(booking.id, "CANCELLED")}
+                                                            >
+                                                                <i className="pi pi-times-circle"></i>
+                                                                Cancel Booking
+                                                            </button>
+                                                        </>
+                                                    )}
+
+                                                    {booking.bookingStatus === "CHECKEDIN" && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleStatusChange(booking.id, "COMPLETED")}
+                                                        >
+                                                            <i className="pi pi-sign-out"></i>
+                                                            Check Out
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
 
                                 </div>
 

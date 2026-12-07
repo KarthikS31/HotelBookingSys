@@ -34,3 +34,81 @@ export const paramBuilder = (params) => {
         .map(([key, value]) => `${key}=${value}`)
         .join("&");
 };
+
+export const cancelBooking = (bookingId, userId) => async (dispatch) => {
+    const onSuccess = () => {
+        dispatch(showPopup({
+            type: "success",
+            message: "Booking cancelled successfully"
+        }));
+        dispatch(getBookingByUserId({ userId }));
+    };
+
+    const onFailure = () => {
+        dispatch(showPopup({
+            type: "error",
+            message: "Unable to cancel booking"
+        }));
+    };
+
+    await apiCall(
+        `/booking/cancel?bookingId=${bookingId}`,
+        "PUT",
+        undefined,
+        undefined,
+        onSuccess,
+        onFailure
+    );
+};
+
+export const checkInBooking = (bookingId, userId) => async (dispatch) => {
+    const onSuccess = () => {
+        dispatch(showPopup({
+            type: "success",
+            message: "Check-in successful"
+        }));
+        dispatch(getBookingByUserId({ userId }));
+    };
+
+    const onFailure = () => {
+        dispatch(showPopup({
+            type: "error",
+            message: "Unable to check in"
+        }));
+    };
+
+    await apiCall(
+        `/booking/checkin?bookingId=${bookingId}`,
+        "PUT",
+        undefined,
+        undefined,
+        onSuccess,
+        onFailure
+    );
+};
+
+export const checkOutBooking = (bookingId, userId) => async (dispatch) => {
+    const onSuccess = () => {
+        dispatch(showPopup({
+            type: "success",
+            message: "Check-out successful"
+        }));
+        dispatch(getBookingByUserId({ userId }));
+    };
+
+    const onFailure = () => {
+        dispatch(showPopup({
+            type: "error",
+            message: "Unable to check out"
+        }));
+    };
+
+    await apiCall(
+        `/booking/checkout?bookingId=${bookingId}`,
+        "PUT",
+        undefined,
+        undefined,
+        onSuccess,
+        onFailure
+    );
+};
