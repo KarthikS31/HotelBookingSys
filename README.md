@@ -55,12 +55,12 @@ The **Hotel Booking System** decouples a reactive client interface from a secure
 ---
 
 ### 🛏️ Available Rooms
-<img width="1917" height="862" alt="Available Rooms" src="https://github.com/user-attachments/assets/8340b0c5-65d9-44dc-a331-05970200d23b" />
+<img width="1917" height="921" alt="My Bookings" src="https://github.com/user-attachments/assets/a7ef9f99-6957-42f1-ba84-314c10426141" />
 
 ---
 
 ### 📅 My Bookings
-<img width="1917" height="921" alt="My Bookings" src="https://github.com/user-attachments/assets/a7ef9f99-6957-42f1-ba84-314c10426141" />
+<img width="1760" height="861" alt="image" src="https://github.com/user-attachments/assets/b23df762-88cd-4944-8409-364fd34e3764" />
 
 ---
 
